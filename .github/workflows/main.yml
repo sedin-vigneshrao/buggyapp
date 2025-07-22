@@ -1,0 +1,26 @@
+name: Test AWS Role Access
+
+on:
+  workflow_dispatch:  # manual trigger
+
+jobs:
+  test-role:
+    runs-on: ubuntu-latest
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::156916773321:role/GitHubActionsECRAccessRole-surendar
+          aws-region: ap-south-1
+
+      - name: Verify identity (Get Caller Identity)
+        run: |
+          aws sts get-caller-identity
