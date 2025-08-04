@@ -1,0 +1,29 @@
+# Use our custom base image with system dependencies
+FROM base_image
+
+# Set the working directory
+WORKDIR /app
+
+# Copy Gemfile and Gemfile.lock first
+COPY Gemfile Gemfile.lock ./
+
+# Install gems using Bundler
+RUN bundle install --jobs $(nproc) --without development test
+
+# Copy the rest of the application code
+COPY . .
+
+# Copy the .env file so that assets:precompile can read the variables
+COPY .env .env
+
+# Precompile assets in the production environment
+# --- START OF FINAL CORRECTION ---
+# 'set -a' exports all subsequent variables, then '. .env' loads them
+RUN set -a && . .env && set +a && RAILS_ENV=production bundle exec rails assets:precompile
+# --- END OF FINAL CORRECTION ---
+
+# Expose the port Puma will run on
+EXPOSE 3000
+
+# Start the Puma server
+CMD ["puma", "-C", "config/puma.rb"]

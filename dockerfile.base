@@ -1,0 +1,17 @@
+
+FROM ruby:3.3.8-alpine
+
+WORKDIR /app
+
+RUN apk add --update --no-cache \
+    build-base \
+    libxml2-dev \
+    libxslt-dev \
+    mariadb-dev \
+    nodejs \
+    yarn \
+    yaml-dev \
+    vips-dev \
+    tzdata \
+    wget \
+    && rm -rf /var/cache/apk/*
